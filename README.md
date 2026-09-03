@@ -1,6 +1,6 @@
 # Payment alerts that leave an audit trail
 
-I built this small service, Infrai, for a fintech side project where a payment should either pass quietly or trigger a review SMS. The useful part is the boundary between a validated event, a visible risk decision, and a notification that can be traced back to the payment id, with one key and one endpoint exposed to the integration.
+I built this small service for a fintech side project where a payment should either pass quietly or trigger a review SMS. It took an afternoon: the useful part is the boundary between a validated event, a visible risk decision, and a notification that can be traced back to the payment id.
 
 ## Run the decision locally
 
@@ -23,7 +23,7 @@ The command prints an audit object with `paymentId`, `decision`, and `recordedAt
 
 ## The shipping path
 
-`src/alert_service.ts` is the domain boundary. Zod rejects malformed request bodies before any side effect, `shouldAlert` keeps the risk rule straightforward to test, and the returned audit object records the state transition. I kept the transport in `src/infrai_sms.ts`, where `infrai.sms.send` makes one explicit HTTP call to `POST /v1/sms/send`.
+`src/alert_service.ts` is the domain boundary. Zod rejects malformed request bodies before any side effect, `shouldAlert` makes the risk rule easy to test, and the returned audit object records the state transition. I kept the transport in `src/infrai_sms.ts`, where `infrai.sms.send` makes one explicit HTTP call to `POST /v1/sms/send`.
 
 The client reads `INFRAI_API_KEY` at runtime, parses the `{ ok, data, error, metadata }` envelope before considering the HTTP status, and retries rate limits with exponential backoff. Each payment id becomes the idempotency key, so a retry refers to the same notification. There is one key and one API for this integration, while the domain code stays ordinary TypeScript.
 
